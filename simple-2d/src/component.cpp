@@ -31,31 +31,6 @@ void simple_2d::ComponentManager::Step() {
     DoStep();
 }
 
-std::shared_ptr<simple_2d::Component> simple_2d::Component::CreateComponent(ComponentType componentType, EntityId entityId) {
-    switch (componentType)
-    {
-    case ANIMATED_SPITE:
-        return std::make_shared<simple_2d::AnimatedSprite>(entityId);
-    case BEHAVIOR_SCRIPT:
-        return std::make_shared<simple_2d::BehaviorScript>(entityId);
-    case COLLISION_BODY:
-        return std::make_shared<simple_2d::CollisionBodyComponent>(entityId);
-    case DOWNWARD_GRAVITY:
-        return std::make_shared<simple_2d::DownwardGravity>(entityId);
-    case STATIC_SPRITE:
-        return std::make_shared<simple_2d::StaticSpriteComponent>(entityId);
-    case STATIC_REPETITIVE_SPRITE:
-        return std::make_shared<simple_2d::StaticRepetitiveSpriteComponent>(entityId);
-    case MOTION:
-        return std::make_shared<simple_2d::MotionComponent>(entityId);
-    case JSON:
-        return std::make_shared<simple_2d::JsonComponent>(entityId);
-    default:
-        SIMPLE_2D_LOG_ERROR << "Component type " << componentType << " not supported!";
-        return nullptr;
-    }
-}
-
 void simple_2d::Component::SetEntityId(EntityId id) {
     if (mIsEntityIdSet) {
         SIMPLE_2D_LOG_ERROR << "Entity ID is already set";

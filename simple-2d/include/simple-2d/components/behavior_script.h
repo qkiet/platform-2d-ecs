@@ -10,14 +10,15 @@ namespace simple_2d {
     public:
         BehaviorScript(EntityId entityId);
         ~BehaviorScript() = default;
-        void SetOnTickEventCallback(std::function<void(EntityId)> callback);
-        void SetOnKeyPressedEventCallback(std::function<void(EntityId, const SDL_Event &)> callback);
-        void SetOnKeyReleasedEventCallback(std::function<void(EntityId, const SDL_Event &)> callback);
+        void SetOnTickEventCallback(std::function<void(EntityContext)> callback);
+        void SetOnKeyPressedEventCallback(std::function<void(EntityContext, const SDL_Event &)> callback);
+        void SetOnKeyReleasedEventCallback(std::function<void(EntityContext, const SDL_Event &)> callback);
         Error Step() override;
     private:
-        std::function<void(EntityId)> mOnTickCallback;
-        std::function<void(EntityId, const SDL_Event &)> mOnKeyPressedCallback;
-        std::function<void(EntityId, const SDL_Event &)> mOnKeyReleasedCallback;
+        std::function<void(EntityContext)> mOnTickCallback;
+        std::function<void(EntityContext, const SDL_Event &)> mOnKeyPressedCallback;
+        std::function<void(EntityContext, const SDL_Event &)> mOnKeyReleasedCallback;
+        EntityContext mCtx;
     };
 
     class BehaviorScriptComponentManager : public ComponentManager {
@@ -26,6 +27,7 @@ namespace simple_2d {
         ~BehaviorScriptComponentManager() = default;
         void DoStep() override;
     };
+    
 }
 
 #endif // SIMPLE_2D_COMPONENTS_BEHAVIOR_SCRIPT_H

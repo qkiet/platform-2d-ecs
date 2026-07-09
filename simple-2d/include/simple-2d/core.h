@@ -75,7 +75,11 @@ namespace simple_2d {
          */
         Error PrepareTextureForRendering(const ManagedTexture &texture, XYCoordinate<float> pos);
 
-        std::shared_ptr<ComponentManager> GetComponentManager(ComponentType componentType) const;
+        template<class T>
+        std::shared_ptr<ComponentManager> GetComponentManager() {
+            return mCurrentScene->GetComponentManager<T>();
+        }
+
         std::vector<SDL_Event> GetEvents() const;
     };
 };

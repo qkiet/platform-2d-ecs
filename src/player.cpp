@@ -7,14 +7,14 @@
 #include <simple-2d/components/behavior_script.h>
 #include <simple-2d/components/json.h>
 #include <simple-2d/components/collision_body.h>
+#include <simple-2d/components/downward_gravity.h>
 
 #define MOVE_SPEED_PER_TICKS 3
 #define JUMP_INITIAL_SPEED 10
 #define JUMP_INITIAL_SPEED_WHEN_HIT_ENEMY 8
 
-static void onKeyPressedEvent(simple_2d::EntityId entityId, const SDL_Event& event) {
-    auto &engine = simple_2d::Engine::GetInstance();
-    auto json = std::static_pointer_cast<simple_2d::JsonComponent>(engine.GetComponentManager(simple_2d::ComponentType::JSON)->GetComponent(entityId));
+static void onKeyPressedEvent(simple_2d::EntityContext ctx, const SDL_Event& event) {
+    auto json = ctx.Get<simple_2d::JsonComponent>();
     auto jsonData = json->GetJson();
     SIMPLE_2D_LOG_DEBUG << "Key pressed event";
     if (event.key.scancode == SDL_SCANCODE_LEFT) {
@@ -27,10 +27,9 @@ static void onKeyPressedEvent(simple_2d::EntityId entityId, const SDL_Event& eve
     json->SetJson(jsonData);
 }
 
-static void onKeyReleasedEvent(simple_2d::EntityId entityId, const SDL_Event& event) {
-    auto &engine = simple_2d::Engine::GetInstance();
+static void onKeyReleasedEvent(simple_2d::EntityContext ctx, const SDL_Event& event) {
     SIMPLE_2D_LOG_DEBUG << "Key released event";
-    auto json = std::static_pointer_cast<simple_2d::JsonComponent>(engine.GetComponentManager(simple_2d::ComponentType::JSON)->GetComponent(entityId));
+    auto json = ctx.Get<simple_2d::JsonComponent>();
     auto jsonData = json->GetJson();
     if (event.key.scancode == SDL_SCANCODE_SPACE) {
         jsonData["wantToJump"] = true;
@@ -42,19 +41,14 @@ static void onKeyReleasedEvent(simple_2d::EntityId entityId, const SDL_Event& ev
     json->SetJson(jsonData);
 }
 
-static void onTickEvent(simple_2d::EntityId entityId) {
+static void onTickEvent(simple_2d::EntityContext ctx) {
     auto &engine = simple_2d::Engine::GetInstance();
-    auto json = std::static_pointer_cast<simple_2d::JsonComponent>(engine.GetComponentManager(simple_2d::ComponentType::JSON)->GetComponent(entityId));
+    auto json = ctx.Get<simple_2d::JsonComponent>();
     auto jsonData = json->GetJson();
     SIMPLE_2D_LOG_DEBUG << "Tick event";
-    auto motionComponentManager = simple_2d::Engine::GetInstance().GetComponentManager(simple_2d::ComponentType::MOTION);
-    if (motionComponentManager == nullptr) {
-        SIMPLE_2D_LOG_ERROR << "Failed to get motion component manager";
-        return;
-    }
-    auto component = motionComponentManager->GetComponent(entityId);
+    auto component = ctx.Get<simple_2d::MotionComponent>();
     if (component == nullptr) {
-        SIMPLE_2D_LOG_ERROR << "Failed to get motion component for entity " << entityId;
+        SIMPLE_2D_LOG_ERROR << "Failed to get motion component for entity " << ctx.id;
         return;
     }
     auto motionComponent = std::static_pointer_cast<simple_2d::MotionComponent>(component);
@@ -78,37 +72,37 @@ static void onTickEvent(simple_2d::EntityId entityId) {
 
 simple_2d::Error Player::Init() {
     auto &engine = simple_2d::Engine::GetInstance();
-    auto error = AddComponent(simple_2d::ComponentType::ANIMATED_SPITE);
+    auto error = AddComponent<simple_2d::AnimatedSprite>();
     if (error != simple_2d::Error::OK) {
         SIMPLE_2D_LOG_ERROR << "Failed to add animated_sprite component";
         return error;
     }
-    error = AddComponent(simple_2d::ComponentType::MOTION);
+    error = AddComponent<simple_2d::MotionComponent>();
     if (error != simple_2d::Error::OK) {
         SIMPLE_2D_LOG_ERROR << "Failed to add motion component";
         return error;
     }
-    error = AddComponent(simple_2d::ComponentType::BEHAVIOR_SCRIPT);
+    error = AddComponent<simple_2d::BehaviorScript>();
     if (error != simple_2d::Error::OK) {
         SIMPLE_2D_LOG_ERROR << "Failed to add behavior_script component";
         return error;
     }
-    error = AddComponent(simple_2d::ComponentType::DOWNWARD_GRAVITY);
+    error = AddComponent<simple_2d::DownwardGravity>();
     if (error != simple_2d::Error::OK) {
         SIMPLE_2D_LOG_ERROR << "Failed to add downward_gravity component";
         return error;
     }
-    error = AddComponent(simple_2d::ComponentType::JSON);
+    error = AddComponent<simple_2d::JsonComponent>();
     if (error != simple_2d::Error::OK) {
         SIMPLE_2D_LOG_ERROR << "Failed to add json component";
         return error;
     }
-    error = AddComponent(simple_2d::ComponentType::COLLISION_BODY);
+    error = AddComponent<simple_2d::CollisionBodyComponent>();
     if (error != simple_2d::Error::OK) {
         SIMPLE_2D_LOG_ERROR << "Failed to add collision_body component";
         return error;
     }
-    auto animatedSprite = std::static_pointer_cast<simple_2d::AnimatedSprite>(GetComponent(simple_2d::ComponentType::ANIMATED_SPITE));
+    auto animatedSprite = GetComponent<simple_2d::AnimatedSprite>();
     auto bitmap = engine.GetGraphics().LoadImageFromFile("assets/player_idle_1.png");
     animatedSprite->AddAnimation(0, bitmap.texture, 5);
     bitmap = engine.GetGraphics().LoadImageFromFile("assets/player_idle_2.png");
@@ -116,9 +110,9 @@ simple_2d::Error Player::Init() {
     bitmap = engine.GetGraphics().LoadImageFromFile("assets/player_idle_3.png");
     animatedSprite->AddAnimation(0, bitmap.texture, 5);
     animatedSprite->PlayAnimation(0);
-    auto motion = std::static_pointer_cast<simple_2d::MotionComponent>(GetComponent(simple_2d::ComponentType::MOTION));
+    auto motion = GetComponent<simple_2d::MotionComponent>();
     motion->SetPosition(simple_2d::XYCoordinate<float>(200, 200));
-    auto json = std::static_pointer_cast<simple_2d::JsonComponent>(GetComponent(simple_2d::ComponentType::JSON));
+    auto json = GetComponent<simple_2d::JsonComponent>();
     json->SetJson(nlohmann::json::parse(R"(
         {
             "isMovingLeft": false,
@@ -128,19 +122,19 @@ simple_2d::Error Player::Init() {
             "type": "player"
         }
     )"));
-    auto behaviorScript = std::static_pointer_cast<simple_2d::BehaviorScript>(GetComponent(simple_2d::ComponentType::BEHAVIOR_SCRIPT));
+    auto behaviorScript = GetComponent<simple_2d::BehaviorScript>();
     behaviorScript->SetOnKeyPressedEventCallback(onKeyPressedEvent);
     behaviorScript->SetOnKeyReleasedEventCallback(onKeyReleasedEvent);
     behaviorScript->SetOnTickEventCallback(onTickEvent);
-    auto collisionBody = std::static_pointer_cast<simple_2d::CollisionBodyComponent>(GetComponent(simple_2d::ComponentType::COLLISION_BODY));
+    auto collisionBody = GetComponent<simple_2d::CollisionBodyComponent>();
     // @TODO: Very hard-cody. Will use another method to get size of sprite then apply to collision body
     collisionBody->SetSize(simple_2d::RectangularDimensions<float>(60, 112));
     collisionBody->SetEnabled(true);
-    collisionBody->SetOnCollisionCallback([](simple_2d::EntityId entityId1, simple_2d::EntityId entityId2, simple_2d::CollisionBodyComponent::CollisionType collisionType) {
-        SIMPLE_2D_LOG_INFO << "Player collide with entity " << entityId2;
+    collisionBody->SetOnCollisionCallback([](simple_2d::EntityContext ctx1, simple_2d::EntityContext ctx2, simple_2d::CollisionBodyComponent::CollisionType collisionType) {
+        SIMPLE_2D_LOG_INFO << "Player collide with entity " << ctx2.id;
         auto &engine = simple_2d::Engine::GetInstance();
-        auto jsonComponent1 = std::static_pointer_cast<simple_2d::JsonComponent>(engine.GetComponentManager(simple_2d::ComponentType::JSON)->GetComponent(entityId1));
-        auto jsonComponent2 = std::static_pointer_cast<simple_2d::JsonComponent>(engine.GetComponentManager(simple_2d::ComponentType::JSON)->GetComponent(entityId2));
+        auto jsonComponent1 = ctx1.Get<simple_2d::JsonComponent>();
+        auto jsonComponent2 = ctx2.Get<simple_2d::JsonComponent>();
         if (jsonComponent2 == nullptr) {
             // Collide with uninteresting entity, do nothing
             return;
@@ -152,8 +146,8 @@ simple_2d::Error Player::Init() {
             jsonComponent1->SetJson(jsonData1);
             SIMPLE_2D_LOG_INFO << "Player is not jumping anymore";
         } else if (jsonData2.contains("type") && jsonData2["type"] == "enemy") {
-            auto motionComponent1 = std::static_pointer_cast<simple_2d::MotionComponent>(engine.GetComponentManager(simple_2d::ComponentType::MOTION)->GetComponent(entityId1));
-            auto collisionBody1 = std::static_pointer_cast<simple_2d::CollisionBodyComponent>(engine.GetComponentManager(simple_2d::ComponentType::COLLISION_BODY)->GetComponent(entityId1));
+            auto motionComponent1 = ctx1.Get<simple_2d::MotionComponent>();
+            auto collisionBody1 = ctx1.Get<simple_2d::CollisionBodyComponent>();
             switch (collisionType) {
                 case simple_2d::CollisionBodyComponent::CollisionType::Cb1BottomEdgeCollidingWithCb2TopEdge:
                     motionComponent1->SetVelocityOneAxis(simple_2d::Axis::Y, -JUMP_INITIAL_SPEED_WHEN_HIT_ENEMY);

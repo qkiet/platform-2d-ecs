@@ -9,7 +9,7 @@ simple_2d::DownwardGravity::DownwardGravity(EntityId entityId) {
 }
 
 simple_2d::Error simple_2d::DownwardGravity::Step() {
-    auto componentManager = simple_2d::Engine::GetInstance().GetComponentManager(ComponentType::MOTION);
+    auto componentManager = simple_2d::Engine::GetInstance().GetComponentManager<simple_2d::MotionComponent>();
     if (componentManager == nullptr) {
         SIMPLE_2D_LOG_ERROR << "Failed to get motion component manager";
         return Error::NOT_EXISTS;

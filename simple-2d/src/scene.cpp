@@ -21,33 +21,64 @@ simple_2d::Error simple_2d::Scene::Init() {
         return Error::OK;
     }
     mIsInitialized = true;
-    mComponentManagers[BEHAVIOR_SCRIPT] = std::make_shared<BehaviorScriptComponentManager>();
-    mComponentManagers[DOWNWARD_GRAVITY] = std::make_shared<DownwardGravityComponentManager>();
-    mComponentManagers[STATIC_SPRITE] = std::make_shared<StaticSpriteComponentManager>();
-    mComponentManagers[MOTION] = std::make_shared<MotionComponentManager>();
-    mComponentManagers[ANIMATED_SPITE] = std::make_shared<AnimatedSpriteComponentManager>();
-    mComponentManagers[JSON] = std::make_shared<JsonComponentManager>();
-    mComponentManagers[STATIC_REPETITIVE_SPRITE] = std::make_shared<StaticRepetitiveSpriteComponentManager>();
-    mComponentManagers[COLLISION_BODY] = std::make_shared<CollisionBodyComponentManager>();
+    mAnimatedSpriteComponentManager = std::make_shared<AnimatedSpriteComponentManager>();
+    mBehaviorScriptComponentManager = std::make_shared<BehaviorScriptComponentManager>();
+    mDownwardGravityComponentManager = std::make_shared<DownwardGravityComponentManager>();
+    mStaticSpriteComponentManager = std::make_shared<StaticSpriteComponentManager>();
+    mMotionComponentManager = std::make_shared<MotionComponentManager>();
+    mJsonComponentManager = std::make_shared<JsonComponentManager>();
+    mStaticRepetitiveSpriteComponentManager = std::make_shared<StaticRepetitiveSpriteComponentManager>();
+    mCollisionBodyComponentManager = std::make_shared<CollisionBodyComponentManager>();
     return Error::OK;
 }
 
-std::shared_ptr<simple_2d::ComponentManager> simple_2d::Scene::GetComponentManager(ComponentType componentType) const {
-    if ((componentType < BEGIN_COMPONENT_TYPE) || (componentType > MAX_COMPONENT_TYPES)) {
-        SIMPLE_2D_LOG_ERROR << "Accessing wrong component type " << componentType;
-        return nullptr;
-    }
-    return mComponentManagers[componentType];
+template <>
+std::shared_ptr<simple_2d::ComponentManager> simple_2d::Scene::GetComponentManager<simple_2d::AnimatedSprite>() {
+    return mAnimatedSpriteComponentManager;
 }
 
+template <>
+std::shared_ptr<simple_2d::ComponentManager> simple_2d::Scene::GetComponentManager<simple_2d::BehaviorScript>() {
+    return mBehaviorScriptComponentManager;
+}
+
+template <>
+std::shared_ptr<simple_2d::ComponentManager> simple_2d::Scene::GetComponentManager<simple_2d::CollisionBodyComponent>() {
+    return mDownwardGravityComponentManager;
+}
+
+template <>
+std::shared_ptr<simple_2d::ComponentManager> simple_2d::Scene::GetComponentManager<simple_2d::DownwardGravity>() {
+    return mDownwardGravityComponentManager;
+}
+
+template <>
+std::shared_ptr<simple_2d::ComponentManager> simple_2d::Scene::GetComponentManager<simple_2d::JsonComponent>() {
+    return mJsonComponentManager;
+}
+
+template <>
+std::shared_ptr<simple_2d::ComponentManager> simple_2d::Scene::GetComponentManager<simple_2d::StaticSpriteComponent>() {
+    return mStaticSpriteComponentManager;
+}
+
+template <>
+std::shared_ptr<simple_2d::ComponentManager> simple_2d::Scene::GetComponentManager<simple_2d::MotionComponent>() {
+    return mMotionComponentManager;
+}
+
+template <>
+std::shared_ptr<simple_2d::ComponentManager> simple_2d::Scene::GetComponentManager<simple_2d::StaticRepetitiveSpriteComponent>() {
+    return mStaticRepetitiveSpriteComponentManager;
+}
 simple_2d::Error simple_2d::Scene::Step() {
-    mComponentManagers[BEHAVIOR_SCRIPT]->Step();
-    mComponentManagers[DOWNWARD_GRAVITY]->Step();
-    mComponentManagers[STATIC_SPRITE]->Step();
-    mComponentManagers[COLLISION_BODY]->Step();
-    mComponentManagers[MOTION]->Step();
-    mComponentManagers[ANIMATED_SPITE]->Step();
-    mComponentManagers[STATIC_REPETITIVE_SPRITE]->Step();
+    mBehaviorScriptComponentManager->Step();
+    mDownwardGravityComponentManager->Step();
+    mStaticSpriteComponentManager->Step();
+    mCollisionBodyComponentManager->Step();
+    mMotionComponentManager->Step();
+    mAnimatedSpriteComponentManager->Step();
+    mStaticRepetitiveSpriteComponentManager->Step();
     SIMPLE_2D_LOG_DEBUG << "Stepping component managers done";
     // Delete queued entity Id
     // NOTE: I really don't know whether this is good idea for removing entity from scene. I choose
@@ -56,13 +87,13 @@ simple_2d::Error simple_2d::Scene::Step() {
     for (auto &entityId: mEntityIdsToDelete) {
         // To remove entity is simple: just remove every component of that entity
         // RemoveEntity a non-existing component of entity is OK
-        mComponentManagers[BEHAVIOR_SCRIPT]->RemoveComponentOfEntity(entityId);
-        mComponentManagers[DOWNWARD_GRAVITY]->RemoveComponentOfEntity(entityId);
-        mComponentManagers[STATIC_SPRITE]->RemoveComponentOfEntity(entityId);
-        mComponentManagers[COLLISION_BODY]->RemoveComponentOfEntity(entityId);
-        mComponentManagers[MOTION]->RemoveComponentOfEntity(entityId);
-        mComponentManagers[ANIMATED_SPITE]->RemoveComponentOfEntity(entityId);
-        mComponentManagers[STATIC_REPETITIVE_SPRITE]->RemoveComponentOfEntity(entityId);
+        mBehaviorScriptComponentManager->RemoveComponentOfEntity(entityId);
+        mDownwardGravityComponentManager->RemoveComponentOfEntity(entityId);
+        mStaticSpriteComponentManager->RemoveComponentOfEntity(entityId);
+        mCollisionBodyComponentManager->RemoveComponentOfEntity(entityId);
+        mMotionComponentManager->RemoveComponentOfEntity(entityId);
+        mAnimatedSpriteComponentManager->RemoveComponentOfEntity(entityId);
+        mStaticRepetitiveSpriteComponentManager->RemoveComponentOfEntity(entityId);
     }
     mEntityIdsToDelete.clear();
     return Error::OK;

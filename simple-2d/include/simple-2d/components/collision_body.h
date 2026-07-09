@@ -4,6 +4,7 @@
 #include <simple-2d/component.h>
 #include <simple-2d/graphics.h>
 #include <simple-2d/generic_types.h>
+#include <simple-2d/entity.h>
 #include <set>
 
 namespace simple_2d {
@@ -22,7 +23,7 @@ namespace simple_2d {
             Cb1RightEdgeCollidingWithCb2LeftEdge,
         };
 
-        typedef std::function<void(EntityId, EntityId, CollisionType)> OnCollisionCallback;
+        typedef std::function<void(EntityContext, EntityContext, CollisionType)> OnCollisionCallback;
         CollisionBodyComponent(EntityId entityId);
         ~CollisionBodyComponent() = default;
         void SetEnabled(bool enabled);

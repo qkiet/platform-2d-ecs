@@ -9,14 +9,22 @@ namespace simple_2d {
     private:
         bool mIsInitialized = false;
         RectangularDimensions<int> mDimensions;
-        std::shared_ptr<ComponentManager> mComponentManagers[MAX_COMPONENT_TYPES];
+        std::shared_ptr<ComponentManager> mAnimatedSpriteComponentManager;
+        std::shared_ptr<ComponentManager> mBehaviorScriptComponentManager;
+        std::shared_ptr<ComponentManager> mCollisionBodyComponentManager;
+        std::shared_ptr<ComponentManager> mDownwardGravityComponentManager;
+        std::shared_ptr<ComponentManager> mJsonComponentManager;
+        std::shared_ptr<ComponentManager> mMotionComponentManager;
+        std::shared_ptr<ComponentManager> mStaticRepetitiveSpriteComponentManager;
+        std::shared_ptr<ComponentManager> mStaticSpriteComponentManager;
         std::vector<EntityId> mEntityIdsToDelete;
     public:
         Scene(RectangularDimensions<int> dimensions);
         ~Scene() = default;
         Error Init();
         RectangularDimensions<int> GetDimensions() const;
-        std::shared_ptr<ComponentManager> GetComponentManager(ComponentType componentType) const;
+        template<class T>
+        std::shared_ptr<ComponentManager> GetComponentManager();
         void RequestDeleteEntity(EntityId entityId);
         Error Step();
     };
